@@ -3,4 +3,9 @@ PySide6>=6.8,<7.0
 # sofre com o bloqueio SABR do YouTube (ver README) e esse nightly já traz a
 # correção. Ao atualizar, prefira `pip install --pre -U yt-dlp` e reteste
 # um download real antes de fixar a nova versão aqui.
-yt-dlp==2026.8.18.122307.dev0
+yt-dlp==2026.8.20.234504.dev0
+# Permite ao yt-dlp imitar o "fingerprint" TLS/HTTP de um navegador real
+# (impersonation) — necessário para vários sites (ex.: TikTok) que bloqueiam
+# tráfego identificado como não-navegador. Opcional para o yt-dlp, mas sem
+# isso vários extractors falham silenciosamente ou de forma intermitente.
+curl_cffi>=0.7,<1.0

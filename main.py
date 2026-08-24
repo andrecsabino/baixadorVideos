@@ -17,7 +17,7 @@ from app.ui.main_window import MainWindow
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Baixador YouTube")
+    app.setApplicationName("Baixador de Vídeos")
     app.setOrganizationName("Hostweb")
 
     pot_server = None

@@ -52,7 +52,7 @@ class SettingsView(QWidget):
         self._combo_formato.setCurrentText(self._settings.formato_padrao)
         layout.addWidget(self._combo_formato)
 
-        layout.addWidget(QLabel("Cookies do navegador (evita bloqueio 403 do YouTube)"))
+        layout.addWidget(QLabel("Cookies do navegador (necessário para conteúdo privado/restrito do Instagram, e ajuda com bloqueios do YouTube)"))
         self._combo_cookies = QComboBox()
         self._combo_cookies.addItem("Nenhum", "")
         self._combo_cookies.addItem("Chrome", "chrome")

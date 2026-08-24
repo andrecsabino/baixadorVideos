@@ -1,6 +1,6 @@
-# Baixador YouTube
+# Baixador de Vídeos
 
-App desktop (Windows) para uso interno na Hostweb: baixa vídeos do YouTube em MP4, extrai áudio em MP3, com fila de downloads simultâneos e histórico persistente.
+App desktop (Windows) para uso interno na Hostweb: baixa vídeos do YouTube, Instagram e TikTok (qualquer site suportado pelo yt-dlp) em MP4, extrai áudio em MP3, com fila de downloads simultâneos e histórico persistente.
 
 ## Stack
 
@@ -97,10 +97,34 @@ container (`major_brand`, `encoder` do próprio ffmpeg) continuam presentes
 porque são exigidos para o arquivo ser um MP4/MP3 válido — não identificam
 origem, título ou autor. Ver `app/core/metadata_cleaner.py`.
 
+## Suporte a outros sites (Instagram, TikTok, etc.)
+
+O download em si (`app/core/downloader.py`) não sabe nem precisa saber qual
+site é — o yt-dlp detecta pela URL e usa o extractor certo automaticamente.
+Isso já cobre milhares de sites, não só os citados na interface. Duas
+diferenças práticas em relação ao YouTube:
+
+- **Qualidade única**: Instagram/TikTok normalmente só oferecem uma faixa de
+  qualidade (sem os vários tamanhos do YouTube). Por isso as opções
+  "1080p"/"720p"/"480p" sempre terminam com um fallback `/best` sem filtro —
+  pedir "1080p" num vídeo que só existe em outra resolução baixa o que
+  estiver disponível em vez de falhar.
+- **Conteúdo privado do Instagram** (stories, contas privadas) exige cookies
+  de uma sessão logada — ver a próxima seção sobre a limitação de Chrome/Edge.
+
+**Status testado com downloads reais (2026-08-24):**
+
+| Site | Status |
+|---|---|
+| YouTube | Funcionando (ver seção sobre o bloqueio SABR acima) |
+| Instagram | Funcionando — testado ponta a ponta (extração + download + limpeza de metadados) |
+| TikTok | **Instável no momento** — o extractor do yt-dlp está com falha intermitente ("Unable to extract universal data for rehydration"), um bloqueio do próprio TikTok ainda sem correção estável no yt-dlp ([issue #16984](https://github.com/yt-dlp/yt-dlp/issues/16984)). Instalamos `curl_cffi` (impersonation de navegador) para ajudar, mas não eliminou o problema sozinho. Mesma recomendação do bloqueio do YouTube: tente atualizar para um nightly mais recente (`pip install --pre -U yt-dlp`) periodicamente — é uma questão de tempo até o yt-dlp acompanhar a mudança do TikTok. |
+
 ## Outras limitações conhecidas (MVP)
 
-- Sem download de playlists/canais inteiros (só vídeo único).
-- Cookies do navegador (Configurações → "Cookies do navegador") ajudam em alguns
-  cenários de restrição de idade, mas Chrome/Edge recentes usam criptografia
+- Sem download de playlists/canais/perfis inteiros (só um vídeo por vez).
+- Cookies do navegador (Configurações → "Cookies do navegador") são
+  necessários para conteúdo privado/restrito do Instagram e ajudam com
+  bloqueios do YouTube, mas Chrome/Edge recentes usam criptografia
   ("App-Bound Encryption") que o yt-dlp ainda não consegue ler de forma
   confiável nesta máquina — funciona melhor com Firefox, se instalado.

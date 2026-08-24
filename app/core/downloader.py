@@ -17,14 +17,23 @@ ProgressCallback = Callable[[dict], None]
 
 _QUALIDADE_PARA_FORMATO = {
     "melhor": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-    "1080p": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]",
-    "720p": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]",
-    "480p": "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480][ext=mp4]",
+    "1080p": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best[height<=1080]/best",
+    "720p": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best[height<=720]/best",
+    "480p": "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480][ext=mp4]/best[height<=480]/best",
 }
 
 
-class YoutubeDownloader:
-    """Wrapper fino sobre yt-dlp: monta opções, expõe progresso e permite cancelamento."""
+class VideoDownloader:
+    """Wrapper fino sobre yt-dlp: monta opções, expõe progresso e permite
+    cancelamento. Funciona com qualquer site suportado pelo yt-dlp (YouTube,
+    Instagram, TikTok etc.) — o site é detectado automaticamente pela URL.
+
+    As faixas de qualidade abaixo terminam sempre num '/best' sem filtro,
+    porque sites como Instagram/TikTok costumam servir só uma faixa única de
+    qualidade (sem os vários tamanhos que o YouTube oferece): sem esse
+    fallback final, pedir "1080p" num vídeo que só existe em 720p faria o
+    download falhar em vez de baixar o que está disponível.
+    """
 
     def __init__(
         self,

@@ -36,9 +36,9 @@ class DownloadView(QWidget):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
 
-        layout.addWidget(QLabel("URL do vídeo do YouTube"))
+        layout.addWidget(QLabel("URL do vídeo (YouTube, Instagram, TikTok...)"))
         self._campo_url = QLineEdit()
-        self._campo_url.setPlaceholderText("https://www.youtube.com/watch?v=...")
+        self._campo_url.setPlaceholderText("Cole aqui o link do vídeo")
         layout.addWidget(self._campo_url)
 
         linha_opcoes = QHBoxLayout()

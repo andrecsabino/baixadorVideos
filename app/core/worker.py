@@ -5,7 +5,7 @@ import uuid
 
 from PySide6.QtCore import QObject, QRunnable, Signal
 
-from app.core.downloader import YoutubeDownloader
+from app.core.downloader import VideoDownloader
 from app.core.errors import translate_error
 from app.core.models import DownloadItem, DownloadStatus, ProgressInfo
 
@@ -27,7 +27,7 @@ class DownloadWorker(QRunnable):
         super().__init__()
         self.item = item
         self.signals = WorkerSignals()
-        self._downloader = YoutubeDownloader(item.request, self._on_progress, self._on_postprocess)
+        self._downloader = VideoDownloader(item.request, self._on_progress, self._on_postprocess)
         self._last_emit_ts = 0.0
         self._last_percent = -1.0
 

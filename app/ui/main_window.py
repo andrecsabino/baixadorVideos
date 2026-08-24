@@ -25,7 +25,7 @@ class MainWindow(QMainWindow):
         self._queue_manager = queue_manager
         self._history_repository = history_repository
 
-        self.setWindowTitle("Baixador YouTube")
+        self.setWindowTitle("Baixador de Vídeos")
         self.resize(900, 600)
         self.setStyleSheet(STYLESHEET)
 
@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
     def _configurar_notificacoes(self) -> None:
         icone = QApplication.style().standardIcon(QStyle.StandardPixmap.SP_ArrowDown)
         self._tray_icon = QSystemTrayIcon(icone, self)
-        self._tray_icon.setToolTip("Baixador YouTube")
+        self._tray_icon.setToolTip("Baixador de Vídeos")
         self._tray_icon.show()
 
     def _conectar_sinais(self) -> None:
