@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.claude/
+resources/ffmpeg/*.exe
+resources/ffmpeg/*.zip
+resources/deno/*.exe
+resources/bgutil-pot/*.exe
+

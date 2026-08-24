@@ -1,0 +1,6 @@
+PySide6>=6.8,<7.0
+# Pinado num build "nightly" (não na última stable): em 2026-08 a stable
+# sofre com o bloqueio SABR do YouTube (ver README) e esse nightly já traz a
+# correção. Ao atualizar, prefira `pip install --pre -U yt-dlp` e reteste
+# um download real antes de fixar a nova versão aqui.
+yt-dlp==2026.8.18.122307.dev0
