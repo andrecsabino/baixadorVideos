@@ -38,15 +38,38 @@ def test_build_options_funciona_com_sites_alem_do_youtube(tmp_path):
     assert opts["merge_output_format"] == "mp4"
 
 
-def test_todas_as_faixas_de_qualidade_tem_fallback_sem_filtro():
+def test_qualidades_dinamicas_tem_fallback_sem_filtro():
     """Sites como Instagram/TikTok muitas vezes só têm uma faixa de qualidade
-    única — sem um '/best' final sem filtro de altura/extensão, pedir
-    '1080p' num vídeo que só existe em outra resolução faria o yt-dlp
-    recusar o download em vez de baixar o que está disponível."""
-    from app.core.downloader import _QUALIDADE_PARA_FORMATO
+    única — sem um '/best' final sem filtro de altura/extensão, pedir uma
+    altura que o vídeo não tem faria o yt-dlp recusar o download em vez de
+    baixar o que está disponível. Testa alturas arbitrárias, não só as 4
+    antigas fixas, já que agora a lista vem do vídeo real."""
+    from app.core.downloader import _resolver_formato
 
-    for qualidade, formato in _QUALIDADE_PARA_FORMATO.items():
+    for qualidade in ("melhor", "4320p (8K)", "2160p (4K)", "1440p (2K)", "1080p", "720p", "480p", "360p", "144p"):
+        formato = _resolver_formato(qualidade)
         alternativas = formato.split("/")
         assert alternativas[-1] == "best", (
             f"qualidade '{qualidade}' não termina em fallback '/best' sem filtro: {formato}"
         )
+
+
+def test_resolver_formato_extrai_altura_do_rotulo_com_sufixo():
+    from app.core.downloader import _resolver_formato
+
+    # regressão: extrair TODOS os dígitos da string (em vez de só os do
+    # início) pegaria o "4" de "(4K)" junto e produziria "height<=21604]"
+    assert "height<=2160]" in _resolver_formato("2160p (4K)")
+    assert "height<=21604]" not in _resolver_formato("2160p (4K)")
+    assert "height<=720]" in _resolver_formato("720p")
+    assert _resolver_formato("melhor") == _resolver_formato("")
+
+
+def test_rotular_altura_marca_resolucoes_conhecidas():
+    from app.core.downloader import rotular_altura
+
+    assert rotular_altura(2160) == "2160p (4K)"
+    assert rotular_altura(1440) == "1440p (2K)"
+    assert rotular_altura(4320) == "4320p (8K)"
+    assert rotular_altura(1080) == "1080p"
+    assert rotular_altura(360) == "360p"

@@ -3,10 +3,12 @@ from __future__ import annotations
 import os
 import subprocess
 
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
     QHeaderView,
+    QLabel,
     QLineEdit,
     QPushButton,
     QTableView,
@@ -53,7 +55,21 @@ class HistoryView(QWidget):
         self._tabela.setSelectionBehavior(QAbstractItemView.SelectRows)
         self._tabela.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._tabela.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self._tabela.selectionModel().selectionChanged.connect(self._on_selecao_mudou)
         layout.addWidget(self._tabela)
+
+        linha_link = QHBoxLayout()
+        linha_link.addWidget(QLabel("Link:"))
+        self._campo_link = QLineEdit()
+        self._campo_link.setReadOnly(True)
+        self._campo_link.setPlaceholderText("Selecione um item da lista para ver o link")
+        linha_link.addWidget(self._campo_link)
+        self._botao_copiar_link = QPushButton("Copiar link")
+        self._botao_copiar_link.setObjectName("botaoSecundario")
+        self._botao_copiar_link.setEnabled(False)
+        self._botao_copiar_link.clicked.connect(self._copiar_link)
+        linha_link.addWidget(self._botao_copiar_link)
+        layout.addLayout(linha_link)
 
     def atualizar(self) -> None:
         self._linhas_completas = self._history.list_all()
@@ -77,3 +93,18 @@ class HistoryView(QWidget):
         caminho = self._model.caminho_arquivo(indices[0].row())
         if caminho and os.path.exists(caminho):
             subprocess.run(["explorer", f"/select,{os.path.normpath(caminho)}"])
+
+    def _on_selecao_mudou(self, selected, deselected) -> None:
+        indices = self._tabela.selectionModel().selectedRows()
+        if not indices:
+            self._campo_link.clear()
+            self._botao_copiar_link.setEnabled(False)
+            return
+        url = self._model.url(indices[0].row())
+        self._campo_link.setText(url)
+        self._botao_copiar_link.setEnabled(bool(url))
+
+    def _copiar_link(self) -> None:
+        texto = self._campo_link.text()
+        if texto:
+            QGuiApplication.clipboard().setText(texto)

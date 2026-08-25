@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import threading
 from pathlib import Path
 from typing import Callable
@@ -15,12 +16,71 @@ from app.core.models import DownloadFormat, DownloadRequest
 
 ProgressCallback = Callable[[dict], None]
 
-_QUALIDADE_PARA_FORMATO = {
-    "melhor": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-    "1080p": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best[height<=1080]/best",
-    "720p": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best[height<=720]/best",
-    "480p": "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480][ext=mp4]/best[height<=480]/best",
-}
+_FORMATO_MELHOR = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
+
+
+def _resolver_formato(qualidade: str) -> str:
+    """Traduz uma qualidade (ex.: '2160p', '2160p (4K)', 'melhor') numa
+    string de seleção de formato do yt-dlp. Aceita qualquer altura, não só
+    um conjunto fixo — a lista de qualidades no combo da UI é montada
+    dinamicamente a partir do que o vídeo realmente oferece (ver
+    `listar_resolucoes`).
+
+    Sempre termina num '/best' sem filtro, porque sites como Instagram/TikTok
+    costumam servir só uma faixa única de qualidade (sem os vários tamanhos
+    que o YouTube oferece): sem esse fallback final, pedir uma altura que o
+    vídeo não tem faria o download falhar em vez de baixar o disponível.
+    """
+    # Só os dígitos do início (ex.: "2160" em "2160p (4K)") — pegar todos os
+    # dígitos da string incluiria o "4" de "(4K)" e produziria "21604".
+    match = re.match(r"(\d+)", qualidade)
+    altura = match.group(1) if match else ""
+    if not qualidade or qualidade == "melhor" or not altura:
+        return _FORMATO_MELHOR
+    return (
+        f"bestvideo[height<={altura}][ext=mp4]+bestaudio[ext=m4a]"
+        f"/best[height<={altura}][ext=mp4]/best[height<={altura}]/best"
+    )
+
+
+_ROTULOS_ESPECIAIS = {4320: "8K", 2160: "4K", 1440: "2K"}
+
+
+def rotular_altura(altura: int) -> str:
+    extra = _ROTULOS_ESPECIAIS.get(altura)
+    return f"{altura}p ({extra})" if extra else f"{altura}p"
+
+
+def _montar_opcoes_base(cookies_navegador: str | None) -> dict:
+    opts: dict = {"ffmpeg_location": str(ffmpeg_path())}
+    if deno_disponivel():
+        opts["js_runtimes"] = {"deno": {"path": str(deno_path())}}
+    if cookies_navegador:
+        opts["cookiesfrombrowser"] = (cookies_navegador,)
+    return opts
+
+
+def listar_resolucoes(url: str, cookies_navegador: str | None = None) -> list[int]:
+    """Consulta o vídeo (sem baixar) e retorna as alturas (px) de vídeo
+    distintas realmente disponíveis, da maior pra menor. Ex.: [2160, 1080,
+    720, 480]. Usada pela UI para montar a lista de qualidades de cada
+    vídeo em vez de uma lista fixa — é o único jeito de saber se um vídeo
+    específico está disponível em 4K, por exemplo."""
+    opts = {
+        **_montar_opcoes_base(cookies_navegador),
+        "quiet": True,
+        "skip_download": True,
+        "noplaylist": True,
+    }
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=False)
+
+    alturas = {
+        int(f["height"])
+        for f in (info.get("formats") or [])
+        if f.get("height") and f.get("vcodec") not in (None, "none")
+    }
+    return sorted(alturas, reverse=True)
 
 
 class VideoDownloader:
@@ -75,12 +135,7 @@ class VideoDownloader:
         return caminho, info
 
     def _base_options(self) -> dict:
-        opts: dict = {"ffmpeg_location": str(ffmpeg_path())}
-        if deno_disponivel():
-            opts["js_runtimes"] = {"deno": {"path": str(deno_path())}}
-        if self._request.cookies_navegador:
-            opts["cookiesfrombrowser"] = (self._request.cookies_navegador,)
-        return opts
+        return _montar_opcoes_base(self._request.cookies_navegador)
 
     def _build_options(self) -> dict:
         pasta = Path(self._request.pasta_destino)
@@ -107,9 +162,7 @@ class VideoDownloader:
                 }
             ]
         else:
-            opts["format"] = _QUALIDADE_PARA_FORMATO.get(
-                self._request.qualidade, _QUALIDADE_PARA_FORMATO["melhor"]
-            )
+            opts["format"] = _resolver_formato(self._request.qualidade)
             opts["merge_output_format"] = "mp4"
 
         return opts

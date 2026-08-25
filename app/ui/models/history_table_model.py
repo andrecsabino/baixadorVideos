@@ -49,3 +49,6 @@ class HistoryTableModel(QAbstractTableModel):
 
     def caminho_arquivo(self, row: int) -> str | None:
         return self._linhas[row]["caminho_arquivo"]
+
+    def url(self, row: int) -> str:
+        return self._linhas[row]["url"] or ""

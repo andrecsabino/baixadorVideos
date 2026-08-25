@@ -5,7 +5,7 @@ import uuid
 
 from PySide6.QtCore import QObject, QRunnable, Signal
 
-from app.core.downloader import VideoDownloader
+from app.core.downloader import VideoDownloader, listar_resolucoes
 from app.core.errors import translate_error
 from app.core.models import DownloadItem, DownloadStatus, ProgressInfo
 
@@ -82,3 +82,28 @@ class DownloadWorker(QRunnable):
 
 def novo_item_id() -> str:
     return uuid.uuid4().hex
+
+
+class ResolutionCheckSignals(QObject):
+    concluido = Signal(str, list)  # url, alturas (px), maior primeiro
+    erro = Signal(str, str)  # url, mensagem
+
+
+class ResolutionCheckWorker(QRunnable):
+    """Consulta as resoluções realmente disponíveis para uma URL, sem
+    baixar nada. Roda fora da GUI thread porque é uma chamada de rede que
+    pode levar alguns segundos."""
+
+    def __init__(self, url: str, cookies_navegador: str | None):
+        super().__init__()
+        self._url = url
+        self._cookies_navegador = cookies_navegador
+        self.signals = ResolutionCheckSignals()
+
+    def run(self) -> None:
+        try:
+            alturas = listar_resolucoes(self._url, self._cookies_navegador)
+            self.signals.concluido.emit(self._url, alturas)
+        except Exception as exc:  # noqa: BLE001 - traduzido e reportado à UI
+            traducao = translate_error(exc)
+            self.signals.erro.emit(self._url, traducao.mensagem)
