@@ -1,9 +1,10 @@
 PySide6>=6.8,<7.0
-# Pinado num build "nightly" (não na última stable): em 2026-08 a stable
-# sofre com o bloqueio SABR do YouTube (ver README) e esse nightly já traz a
-# correção. Ao atualizar, prefira `pip install --pre -U yt-dlp` e reteste
-# um download real antes de fixar a nova versão aqui.
-yt-dlp==2026.8.20.234504.dev0
+# Versão fixa porque o YouTube quebra o yt-dlp com frequência. De 2026-08 a
+# 2026-12 foi um build "nightly", por causa do bloqueio SABR (ver README); a
+# stable 2026.12.12 já baixa normalmente. Se o HTTP 403 voltar, tente
+# `pip install --pre -U yt-dlp` e reteste um download real antes de fixar aqui.
+# Validado em 2026-12-29 nesta máquina: YouTube (MP4/MP3) e TikTok (MP4).
+yt-dlp==2026.12.12
 # Permite ao yt-dlp imitar o "fingerprint" TLS/HTTP de um navegador real
 # (impersonation) — necessário para vários sites (ex.: TikTok) que bloqueiam
 # tráfego identificado como não-navegador. Opcional para o yt-dlp, mas sem

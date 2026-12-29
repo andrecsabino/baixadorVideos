@@ -64,8 +64,7 @@ pytest
 ```
 
 Se resolver, atualize a versão fixada em `requirements.txt` (comentário no
-próprio arquivo explica o porquê de ser um pin em nightly, não na última
-stable) e gere um novo build:
+próprio arquivo explica o porquê da versão fixa) e gere um novo build:
 
 ```powershell
 .\build_scripts\build.ps1
@@ -82,8 +81,9 @@ com ffmpeg, deno e o provedor de PO Token funcionando corretamente. Causa raiz:
 o YouTube passou a forçar "SABR streaming" nos clientes com suporte a PO Token
 no yt-dlp stable, quebrando a extração de URLs diretas
 ([issue #12482](https://github.com/yt-dlp/yt-dlp/issues/12482)). Resolvido
-fixando o `yt-dlp` num build nightly mais recente (ver `requirements.txt`) —
-mantenha esse hábito de checar o nightly sempre que o 403 voltar a aparecer.
+fixando o `yt-dlp` num build nightly mais recente — mantenha esse hábito de
+checar o nightly sempre que o 403 voltar a aparecer. Desde 2026-12-29 o pin é a
+stable 2026.12.12, testada com downloads reais (ver `requirements.txt`).
 
 ## Limpeza de metadados
 
